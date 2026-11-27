@@ -4,12 +4,11 @@
 - MVP + 기간 선택 + 심층 분석 25종(A~G) 구현, 빌드 통과. 2026-11-27 최신 빌드 iPhone 16 Pro에 설치·실행(화면 확인은 사용자 대기)
 - 심층 분석: Trends 상단 "Deep analysis" → 비교·기록·지구력·회복·습관·지도·레이스·장비. 상세 화면에 오르막·피로 시점·속도/심박 색 지도
 - 미검증: 실제 데이터로 화면·계산 확인, HealthKit 권한 흐름, 대용량 성능
-- 커밋 없음(git init만). 앱 아이콘 없음
+- origin(outinletter/ridgeline) main에 푸시됨. 이후 변경(테마 외)은 미커밋
 
 ## 다음 할 일
 - [ ] 실기기 설치 후 가져오기와 분석 화면 확인 (Import/, Views/Analysis/)
 - [ ] 기존 기록은 Settings → Recalculate 해야 aerobicOutput·avgTemp가 채워짐(안내 문구 필요 여부 결정)
-- [ ] 앱 아이콘 1024px (Assets.xcassets/AppIcon.appiconset)
 - [ ] 수천 건 성능 점검: 중복 검사·코스 매칭 O(n²), PR 타임라인·탐험 계산 (ImportCoordinator, CourseMatcher, Analytics)
 - [ ] 워크아웃 만들기·내보내기, 위젯·워치, Garmin/Wahoo API
 - [ ] 한국어 현지화(String Catalog)
@@ -31,6 +30,9 @@
 - pbxproj는 직접 작성(objectVersion 77). 타입 체크 시간 초과 시 View 본문을 함수로 쪼갤 것
 
 ## 최근 세션 로그
+- 2026-11-27 — 아이콘 글자 60%로 축소, 기기 설치·실행 / 홈 화면 확인 대기
+- 2026-11-27 — 아이콘 그라데이션 강화(밝은 파랑→보라 네이비→거의 검정), 기기 설치·실행 / 홈 화면 확인 대기
+- 2026-11-27 — 앱 아이콘 적용(RL 점 경로, R 주황·L 파랑, 75%, 네이비 그라데이션; CoreGraphics 스크립트로 생성), 기기 설치·실행 / 홈 화면 확인 대기
 - 2026-11-27 — 설정에 테마 선택(System/Light/Dark, app.appearance) 추가, 기기 설치·실행 / 화면 확인 대기
 - 2026-11-27 — 샘플을 2년치(약 350건) 한강+국토종주 구간 훈련으로 확장, 기기 설치·실행 / 로드 시간·통계 화면 확인 대기
 - 2026-11-27 — 공공데이터 4종 다운로드, 국토종주 자전거길 전 노선 110구간 시뮬레이션 GPX 생성(SampleGPX/, 앱 미포함·gitignore) / 폰에서 Import로 가져와 지도·통계 확인 남음
