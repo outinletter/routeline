@@ -17,7 +17,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     if activities.isEmpty {
-                        Card(title: "Welcome to RidgeLine") {
+                        Card(title: "Welcome to RouteLine") {
                             Text("Bring in your rides and runs. Everything is analyzed on this iPhone — no account, no server.")
                                 .font(.subheadline).foregroundStyle(.secondary)
                             ImportControls()

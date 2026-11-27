@@ -42,7 +42,7 @@ struct ShareCardView: View {
             }
             HStack {
                 Spacer()
-                Text("RidgeLine").font(.footnote.bold()).opacity(0.8)
+                Text("RouteLine").font(.footnote.bold()).opacity(0.8)
             }
         }
         .foregroundStyle(.white)

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct RidgeLineApp: App {
+struct RouteLineApp: App {
     init() { Profile.registerDefaults() }
 
     var body: some Scene {

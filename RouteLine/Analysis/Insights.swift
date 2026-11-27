@@ -60,7 +60,7 @@ enum MetricInfo: String, Identifiable {
         case .np: "Compare NP with average power: a big gap means a surgy ride."
         case .decoupling: "Under 5% on long steady sessions means your aerobic base is solid. Over 5% suggests endurance, fueling or heat limits."
         case .ef: "Only compare similar steady sessions. Watch the trend, not single values."
-        case .ftp: "RidgeLine estimates it from your recent power curve. Update it when the estimate changes by 3% or more."
+        case .ftp: "RouteLine estimates it from your recent power curve. Update it when the estimate changes by 3% or more."
         case .cp: "Usually a little above FTP. Use it for pacing time trials and long climbs."
         case .wPrime: "Typical values 10–25 kJ. In the W′ balance chart, hitting zero means you can't hold above-CP efforts any longer."
         case .vdot: "Use the training paces it gives you instead of guessing."

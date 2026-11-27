@@ -85,7 +85,16 @@ struct SettingsView: View {
                 } header: {
                     Text("Data")
                 } footer: {
-                    Text("Everything stays on this iPhone. RidgeLine has no account and no server.")
+                    Text("Everything stays on this iPhone. RouteLine has no account and no server.")
+                }
+
+                Section {
+                    Link("Privacy Policy", destination: URL(string: "https://outinletter.github.io/privacy-policy/routeline.html")!)
+                    LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("Readiness, load and other metrics are training estimates, not medical advice.")
                 }
             }
             .navigationTitle("Settings")

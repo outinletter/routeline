@@ -1,20 +1,22 @@
-# PROGRESS — RidgeLine
+# PROGRESS — RouteLine
 
 ## 현재 상태
 - MVP + 기간 선택 + 심층 분석 25종(A~G) 구현, 빌드 통과. 2026-11-27 최신 빌드 iPhone 16 Pro에 설치·실행(화면 확인은 사용자 대기)
 - 심층 분석: Trends 상단 "Deep analysis" → 비교·기록·지구력·회복·습관·지도·레이스·장비. 상세 화면에 오르막·피로 시점·속도/심박 색 지도
 - 미검증: 실제 데이터로 화면·계산 확인, HealthKit 권한 흐름, 대용량 성능
-- origin(outinletter/ridgeline) main에 푸시됨. 이후 변경(테마 외)은 미커밋
+- origin(outinletter/routeline) main에 푸시됨. 이후 변경(테마 외)은 미커밋
 
 ## 다음 할 일
+- [ ] 심사 결과 확인(2026-11-28 제출, 최대 48시간). 수동 출시 설정이면 승인 후 출시 버튼
 - [ ] 실기기 설치 후 가져오기와 분석 화면 확인 (Import/, Views/Analysis/)
 - [ ] 기존 기록은 Settings → Recalculate 해야 aerobicOutput·avgTemp가 채워짐(안내 문구 필요 여부 결정)
 - [ ] 수천 건 성능 점검: 중복 검사·코스 매칭 O(n²), PR 타임라인·탐험 계산 (ImportCoordinator, CourseMatcher, Analytics)
 - [ ] 워크아웃 만들기·내보내기, 위젯·워치, Garmin/Wahoo API
 - [ ] 한국어 현지화(String Catalog)
-- [ ] 개인정보 처리방침 ridgeline.html (Apple 지오코딩 사용 명시)
 
 ## 주의사항 / 결정된 사항
+- ASC 앱 ID 6840080366. 스크린샷 슬롯은 6.3형(1206x2622)만 받음 → screenshots-6.3/ 사용
+- 이름: 앱 RouteLine(홈 화면), ASC 이름 "RouteLine: Ride & Run". git origin은 옛 주소(ridgeline.git)지만 GitHub 리디렉션으로 동작. 옛 번들 com.addvalue.ridgeline App ID는 개발자 포털에 남아 있음
 - 내비게이션·경로 작성·공개 소셜 피드·전체 사용자 히트맵·글로벌 리더보드는 제외
 - 기본 분석은 무료 유지 원칙
 - 중복 판정: 같은 종목 + 시작 2분 이내
@@ -30,6 +32,11 @@
 - pbxproj는 직접 작성(objectVersion 77). 타입 체크 시간 초과 시 View 본문을 함수로 쪼갤 것
 
 ## 최근 세션 로그
+- 2026-11-28 — 의료 기기 아님 신고 후 RouteLine 1.0(1) 심사 제출 완료 / 심사 결과 대기, 변경분 미커밋
+- 2026-11-28 — ASC 메타데이터·스크린샷 5장·심사 연락처·메모·빌드 선택·카테고리·콘텐츠 권한·연령 등급(9+)·가격(무료)·사용 가능 국가·개인정보 답변 입력 / 심사 제출만 남음
+- 2026-11-28 — RidgeLine→RouteLine 전면 변경(폴더·프로젝트·번들 com.addvalue.routeline·처리방침 routeline.html·GitHub repo), ASC 앱 "RouteLine: Ride & Run" 생성(RouteLine 단독명은 사용 중), 빌드 업로드 / 메타데이터·스크린샷 입력·심사 제출 남음
+- 2026-11-27 — 심사 준비: 처리방침 routeline.html 게시(200), 설정 About에 링크·의료 면책, PrivacyInfo.xcprivacy, 스크린샷 5장·메타데이터 초안. 업로드는 ASC 앱 레코드 없음으로 실패 / 앱 생성 승인 대기
+- 2026-11-27 — TestFlight 업로드 시도: archive 성공, 업로드 실패(ASC에 앱 레코드 없음 missingApp) / 사용자 앱 등록 대기
 - 2026-11-27 — 아이콘 배경 G6 그래파이트 그라데이션(6B7280→0B0F17) 적용·푸시, 기기 설치 / 홈 화면 확인 대기
 - 2026-11-27 — 아이콘 글자 60%로 축소, 기기 설치·실행 / 홈 화면 확인 대기
 - 2026-11-27 — 아이콘 그라데이션 강화(밝은 파랑→보라 네이비→거의 검정), 기기 설치·실행 / 홈 화면 확인 대기
