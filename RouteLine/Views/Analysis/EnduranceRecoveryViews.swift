@@ -166,8 +166,10 @@ struct RecoveryView: View {
             if days.isEmpty {
                 Text("No recovery data yet.").font(.footnote).foregroundStyle(.secondary)
             } else {
-                miniChart("HRV (ms)", days.compactMap { d in d.hrv.map { (d.date, $0) } }, .teal)
-                miniChart("Resting HR (bpm)", days.compactMap { d in d.restingHR.map { (d.date, $0) } }, .red)
+                bandChart("HRV (ms)", days.compactMap { d in d.hrv.map { (d.date, $0) } }, .teal, highIsGood: true)
+                bandChart("Resting HR (bpm)", days.compactMap { d in d.restingHR.map { (d.date, $0) } }, .red, highIsGood: false)
+                Text("Shaded band: your normal range (30-day average ± 1 SD). Dots: daily values; the line is the 7-day average. Red dots are outside the band in the unfavourable direction.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Text("Sleep (h)").font(.caption).foregroundStyle(.secondary)
                 Chart(days.filter { $0.sleepHours != nil }) { d in
                     BarMark(x: .value("Day", d.date, unit: .day), y: .value("h", d.sleepHours!)).foregroundStyle(.indigo)
@@ -179,6 +181,56 @@ struct RecoveryView: View {
                 }
                 .frame(height: 90)
             }
+        }
+    }
+
+    private struct BandPoint: Identifiable {
+        var id: Date { date }
+        let date: Date, value: Double, avg7: Double, lo: Double?, hi: Double?
+        var z: Double?
+    }
+
+    /// Daily value, 7-day average and a trailing 30-day ±1 SD normal band (Plews-style HRV monitoring).
+    private func bandPoints(_ pts: [(Date, Double)]) -> [BandPoint] {
+        let s = pts.sorted { $0.0 < $1.0 }
+        return s.indices.map { i in
+            let d = s[i].0
+            let last7 = s[...i].filter { d.timeIntervalSince($0.0) < 7 * 86400 }.map(\.1)
+            let base = s[..<i].filter { d.timeIntervalSince($0.0) <= 30 * 86400 }.map(\.1)
+            var lo: Double?, hi: Double?, z: Double?
+            if base.count >= 7, let m = Series.mean(base) {
+                let sd = Series.std(base)
+                lo = m - sd; hi = m + sd
+                if sd > 0 { z = (s[i].1 - m) / sd }
+            }
+            return BandPoint(date: d, value: s[i].1, avg7: Series.mean(last7) ?? s[i].1, lo: lo, hi: hi, z: z)
+        }
+    }
+
+    private func bandChart(_ title: String, _ raw: [(Date, Double)], _ color: Color, highIsGood: Bool) -> some View {
+        let pts = bandPoints(raw)
+        let latestZ = pts.last?.z
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                if let z = latestZ {
+                    let bad = highIsGood ? z < -1 : z > 1
+                    Text(String(format: "Today z %+.1f", z)).font(.caption.monospacedDigit()).foregroundStyle(bad ? .red : .secondary)
+                }
+            }
+            Chart(pts) { p in
+                if let lo = p.lo, let hi = p.hi {
+                    AreaMark(x: .value("Day", p.date, unit: .day), yStart: .value("lo", lo), yEnd: .value("hi", hi))
+                        .foregroundStyle(color.opacity(0.15))
+                }
+                LineMark(x: .value("Day", p.date, unit: .day), y: .value("7-day", p.avg7)).foregroundStyle(color)
+                let bad = p.z.map { highIsGood ? $0 < -1 : $0 > 1 } ?? false
+                PointMark(x: .value("Day", p.date, unit: .day), y: .value("v", p.value))
+                    .symbolSize(14).foregroundStyle(bad ? .red : color.opacity(0.6))
+            }
+            .chartYScale(domain: .automatic(includesZero: false))
+            .frame(height: 110)
         }
     }
 

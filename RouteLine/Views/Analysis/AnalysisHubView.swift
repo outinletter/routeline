@@ -15,6 +15,9 @@ struct AnalysisHubView: View {
                 }
             }
             Section {
+                NavigationLink { LoadStatsView() } label: {
+                    HubRow(icon: "chart.bar.xaxis", title: "Training load", detail: "Load calendar, monotony, strain, ramp, 80/20")
+                }
                 NavigationLink { EnduranceView() } label: {
                     HubRow(icon: "heart.text.square", title: "Endurance and efficiency", detail: "Aerobic output, stride, heat")
                 }
@@ -166,7 +169,7 @@ struct RecordsView: View {
         ScrollView {
             VStack(spacing: 16) {
                 SportFilter(sport: $sport)
-                if sport == .ride { yearlyPowerCard } else { yearlyVdotCard }
+                if sport == .ride { profileCard; yearlyPowerCard } else { criticalSpeedCard; yearlyVdotCard }
                 prCard
                 coursesCard
             }
@@ -177,6 +180,60 @@ struct RecordsView: View {
     }
 
     private var list: [Activity] { activities.filter { $0.sport == sport } }
+
+    private var recent: [Activity] { list.filter { $0.startDate > Date.now.addingTimeInterval(-90 * 86400) } }
+
+    private var profileCard: some View {
+        let kg = max(Profile.current.weight, 30)
+        let rows: [(name: String, wkg: Double, score: Double)] = PowerProfile.durations.enumerated().compactMap { c, d in
+            guard let i = PowerAnalysis.index(of: d) else { return nil }
+            var best = recent.compactMap { $0.powerCurve.count > i ? $0.powerCurve[i] : nil }.max() ?? 0
+            if d == 1200 { best *= 0.95 } // FTP ≈ 95% of 20-minute power
+            guard best > 0 else { return nil }
+            return (PowerProfile.names[c], best / kg, PowerProfile.score(best / kg, column: c))
+        }
+        return Card(title: "Power profile", subtitle: "Best of last 90 days, \(Int(kg)) kg") {
+            if rows.count < 4 {
+                Text("Needs rides with power covering 5 s to 20 min.").font(.footnote).foregroundStyle(.secondary)
+            } else {
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                    ForEach(rows, id: \.name) { r in
+                        GridRow {
+                            Text(r.name)
+                            Text(String(format: "%.2f W/kg", r.wkg)).monospacedDigit().gridColumnAlignment(.trailing)
+                            Text(PowerProfile.level(r.score)).foregroundStyle(.secondary)
+                        }
+                        .font(.subheadline)
+                    }
+                }
+                Chart(rows, id: \.name) { r in
+                    BarMark(x: .value("Duration", r.name), y: .value("Level", r.score)).foregroundStyle(.orange)
+                }
+                .chartYScale(domain: 0...7)
+                .frame(height: 140)
+                LabeledContent("Rider type", value: PowerProfile.phenotype(rows.map(\.score))).font(.subheadline)
+                Text("Levels are approximate, after Coggan's power profile chart for men.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var criticalSpeedCard: some View {
+        var bests = [Double](repeating: 0, count: RunAnalysis.bestDistances.count)
+        for a in recent { for (i, t) in a.runBests.enumerated() where i < bests.count && t > 0 { bests[i] = bests[i] == 0 ? t : min(bests[i], t) } }
+        let fit = RunAnalysis.criticalSpeed(bests: bests)
+        return Card(title: "Critical speed", subtitle: "Best efforts 1–10 km, last 90 days") {
+            if let f = fit {
+                LazyVGrid(columns: metricColumns, spacing: 8) {
+                    StatTile(title: "Critical pace", value: Fmt.paceFromSpeed(f.cs), unit: "/km")
+                    StatTile(title: "D′", value: Fmt.int(f.dPrime), unit: "m")
+                }
+                Text("Critical pace is roughly what you could hold for 30–40 minutes. D′ is the distance you can cover faster than that before tiring.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            } else {
+                Text("Needs best efforts at three of 1 km, 1 mile, 5 km and 10 km in the last 90 days.").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
 
     private struct CurvePoint: Identifiable { let id: String; let x: Double; let watts: Double; let year: String }
 

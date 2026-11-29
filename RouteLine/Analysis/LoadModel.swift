@@ -39,3 +39,41 @@ enum LoadModel {
         return acute / chronic
     }
 }
+
+/// One week of load statistics (Foster monotony/strain, CTL ramp, intensity split).
+struct WeekLoad: Identifiable {
+    var id: Date { start }
+    let start: Date
+    let load: Double
+    let monotony: Double?   // mean daily load / SD (> 2 = little variation)
+    let strain: Double?     // weekly load × monotony
+    let ramp: Double        // CTL change over the week
+    let lowShare: Double?   // share of time below the first threshold
+    let sessions: Int
+}
+
+extension LoadModel {
+    static func weeks(_ acts: [(date: Date, load: Double, zones: [Double])], count: Int = 12, end: Date = .now) -> [WeekLoad] {
+        let cal = Calendar.current
+        let pmc = pmc(acts.map { ($0.date, $0.load) }, through: end)
+        let ctlByDay = Dictionary(uniqueKeysWithValues: pmc.map { ($0.date, $0.ctl) })
+        guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: end)?.start else { return [] }
+        return (0..<count).reversed().compactMap { k -> WeekLoad? in
+            guard let start = cal.date(byAdding: .weekOfYear, value: -k, to: thisWeek),
+                  let next = cal.date(byAdding: .day, value: 7, to: start) else { return nil }
+            let inWeek = acts.filter { $0.date >= start && $0.date < next }
+            var daily = [Double](repeating: 0, count: 7)
+            for a in inWeek { daily[min(6, max(0, cal.dateComponents([.day], from: start, to: a.date).day ?? 0))] += a.load }
+            let total = daily.reduce(0, +)
+            let sd = Series.std(daily)
+            let mono: Double? = total > 0 && sd > 0 ? (total / 7) / sd : nil
+            let lastDay = min(cal.date(byAdding: .day, value: 6, to: start)!, cal.startOfDay(for: end))
+            let before = cal.date(byAdding: .day, value: -1, to: start)!
+            let ramp = (ctlByDay[cal.startOfDay(for: lastDay)] ?? 0) - (ctlByDay[before] ?? 0)
+            let z = inWeek.reduce(into: [0.0, 0.0, 0.0]) { acc, a in for i in 0..<min(3, a.zones.count) { acc[i] += a.zones[i] } }
+            let zt = z.reduce(0, +)
+            return WeekLoad(start: start, load: total, monotony: mono, strain: mono.map { total * $0 },
+                            ramp: ramp, lowShare: zt > 0 ? z[0] / zt : nil, sessions: inWeek.count)
+        }
+    }
+}

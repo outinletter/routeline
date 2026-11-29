@@ -79,3 +79,39 @@ enum PowerAnalysis {
         return (r1 - r2) / r1 * 100
     }
 }
+
+/// Approximate power-profile levels (W/kg, after Coggan's power profile chart for men).
+enum PowerProfile {
+    static let durations = [5, 60, 300, 1200]
+    static let names = ["5 s", "1 min", "5 min", "FTP"]
+    static let levels = ["Untrained", "Fair", "Moderate", "Good", "Very good", "Excellent", "Exceptional", "World class"]
+    /// Lower bound of each level from "Fair" up, per duration.
+    static let bounds: [[Double]] = [
+        [12.0, 14.0, 16.0, 18.0, 19.9, 21.5, 23.0],
+        [6.4, 7.2, 8.0, 8.8, 9.6, 10.4, 11.2],
+        [3.3, 3.9, 4.5, 5.1, 5.7, 6.3, 7.0],
+        [2.6, 3.2, 3.7, 4.2, 4.8, 5.3, 6.0],
+    ]
+
+    /// Continuous score 0…7 so different durations can be compared.
+    static func score(_ wkg: Double, column c: Int) -> Double {
+        let b = bounds[c]
+        if wkg < b[0] { return max(0, wkg / b[0]) }
+        for i in 0..<(b.count - 1) where wkg < b[i + 1] { return Double(i + 1) + (wkg - b[i]) / (b[i + 1] - b[i]) }
+        return Double(b.count)
+    }
+
+    static func level(_ score: Double) -> String { levels[min(levels.count - 1, max(0, Int(score)))] }
+
+    /// Rider type from which duration stands out most.
+    static func phenotype(_ scores: [Double]) -> String {
+        guard scores.count == 4, let top = scores.max(), let low = scores.min() else { return "–" }
+        if top - low < 0.8 { return "All-rounder" }
+        switch scores.firstIndex(of: top)! {
+        case 0: return "Sprinter"
+        case 1: return "Anaerobic / punchy"
+        case 2: return "Pursuiter / climber"
+        default: return "Time trialist / steady climber"
+        }
+    }
+}

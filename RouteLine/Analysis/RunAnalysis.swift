@@ -72,3 +72,19 @@ enum RunAnalysis {
         return 60_000 / v
     }
 }
+
+extension RunAnalysis {
+    /// Critical speed (m/s) and D′ (m) from best times between 1 km and 10 km: distance = CS × time + D′.
+    static func criticalSpeed(bests: [Double]) -> (cs: Double, dPrime: Double)? {
+        var xs: [Double] = [], ys: [Double] = []
+        for i in 1...4 where i < bests.count && bests[i] > 0 { xs.append(bests[i]); ys.append(bestDistances[i]) }
+        guard xs.count >= 3 else { return nil }
+        let n = Double(xs.count), mx = xs.reduce(0, +) / n, my = ys.reduce(0, +) / n
+        var num = 0.0, den = 0.0
+        for i in xs.indices { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx) }
+        guard den > 0 else { return nil }
+        let cs = num / den, d = my - cs * mx
+        guard cs > 1.5, cs < 7, d > 0, d < 1000 else { return nil }
+        return (cs, d)
+    }
+}

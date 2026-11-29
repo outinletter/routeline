@@ -22,6 +22,8 @@ struct ActivityDetailView: View {
     @State private var cpUsed: (cp: Double, wPrime: Double)?
     @State private var extras = DetailExtras()
     @State private var mapMode = MapMode.route
+    @State private var samples: [Sample] = []
+    @State private var selection: ClosedRange<Double>?
 
     private var isRide: Bool { activity.sport == .ride }
 
@@ -36,6 +38,8 @@ struct ActivityDetailView: View {
         var onset: Int?
         var speed: [RouteSegment] = []
         var heart: [RouteSegment] = []
+        var splits: [Lap] = []
+        var intervals: [Lap] = []
     }
 
     var body: some View {
@@ -50,6 +54,8 @@ struct ActivityDetailView: View {
                 }
                 if activity.coordinates.count > 1 { mapCard }
                 chartsCard
+                selectionCard
+                lapsCard
                 fatigueCard
                 climbsCard
                 zonesCard
@@ -104,32 +110,48 @@ struct ActivityDetailView: View {
             Card(title: "Over time") {
                 if points.contains(where: { $0.hr != nil }) {
                     Text("Heart rate (bpm)").font(.caption).foregroundStyle(.secondary)
-                    Chart(points) { p in
-                        if let hr = p.hr { LineMark(x: .value("Min", p.minute), y: .value("HR", hr)).foregroundStyle(.red) }
+                    Chart {
+                        ForEach(points) { p in
+                            if let hr = p.hr { LineMark(x: .value("Min", p.minute), y: .value("HR", hr)).foregroundStyle(.red) }
+                        }
+                        selectionMark
                     }
+                    .chartXSelection(range: $selection)
                     .chartYScale(domain: .automatic(includesZero: false))
                     .frame(height: 120)
                 }
                 if isRide, points.contains(where: { $0.power != nil }) {
                     Text("Power, 30 s average (W)").font(.caption).foregroundStyle(.secondary)
-                    Chart(points) { p in
-                        if let w = p.power { AreaMark(x: .value("Min", p.minute), y: .value("W", w)).foregroundStyle(.orange.opacity(0.6)) }
+                    Chart {
+                        ForEach(points) { p in
+                            if let w = p.power { AreaMark(x: .value("Min", p.minute), y: .value("W", w)).foregroundStyle(.orange.opacity(0.6)) }
+                        }
+                        selectionMark
                     }
+                    .chartXSelection(range: $selection)
                     .frame(height: 120)
                 }
                 if !isRide, points.contains(where: { $0.pace != nil }) {
                     Text("Pace (min/km)").font(.caption).foregroundStyle(.secondary)
-                    Chart(points) { p in
-                        if let pace = p.pace { LineMark(x: .value("Min", p.minute), y: .value("Pace", pace / 60)).foregroundStyle(.orange) }
+                    Chart {
+                        ForEach(points) { p in
+                            if let pace = p.pace { LineMark(x: .value("Min", p.minute), y: .value("Pace", pace / 60)).foregroundStyle(.orange) }
+                        }
+                        selectionMark
                     }
+                    .chartXSelection(range: $selection)
                     .chartYScale(domain: .automatic(includesZero: false, reversed: true))
                     .frame(height: 120)
                 }
                 if points.contains(where: { $0.alt != nil }) {
                     Text("Elevation (m)").font(.caption).foregroundStyle(.secondary)
-                    Chart(points) { p in
-                        if let alt = p.alt { AreaMark(x: .value("Min", p.minute), y: .value("m", alt)).foregroundStyle(.gray.opacity(0.4)) }
+                    Chart {
+                        ForEach(points) { p in
+                            if let alt = p.alt { AreaMark(x: .value("Min", p.minute), y: .value("m", alt)).foregroundStyle(.gray.opacity(0.4)) }
+                        }
+                        selectionMark
                     }
+                    .chartXSelection(range: $selection)
                     .chartYScale(domain: .automatic(includesZero: false))
                     .frame(height: 80)
                 }
@@ -139,9 +161,13 @@ struct ActivityDetailView: View {
                             .font(.caption).foregroundStyle(.secondary)
                         Spacer()
                     }
-                    Chart(points) { p in
-                        if let w = p.wbal { LineMark(x: .value("Min", p.minute), y: .value("kJ", w / 1000)).foregroundStyle(.purple) }
+                    Chart {
+                        ForEach(points) { p in
+                            if let w = p.wbal { LineMark(x: .value("Min", p.minute), y: .value("kJ", w / 1000)).foregroundStyle(.purple) }
+                        }
+                        selectionMark
                     }
+                    .chartXSelection(range: $selection)
                     .frame(height: 100)
                 }
             }
@@ -166,6 +192,9 @@ struct ActivityDetailView: View {
                             .stroke(segmentColor(s.value, lo, hi, highIsGood: mapMode == .speed), lineWidth: 4)
                     }
                 }
+                if selectedCoords.count > 1 {
+                    MapPolyline(coordinates: selectedCoords).stroke(.blue, lineWidth: 6)
+                }
             }
             .frame(height: 240)
             .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -183,6 +212,85 @@ struct ActivityDetailView: View {
                 if segs.isEmpty { Text("No \(mapMode.rawValue.lowercased()) data on this route.").font(.caption).foregroundStyle(.secondary) }
             }
         }
+    }
+
+    // MARK: Range selection and laps
+
+    @ChartContentBuilder private var selectionMark: some ChartContent {
+        if let r = selection {
+            RectangleMark(xStart: .value("From", r.lowerBound), xEnd: .value("To", r.upperBound))
+                .foregroundStyle(.blue.opacity(0.15))
+        }
+    }
+
+    private var selectedCoords: [CLLocationCoordinate2D] {
+        guard let r = selection else { return [] }
+        return samples.compactMap { s in
+            guard s.t / 60 >= r.lowerBound, s.t / 60 <= r.upperBound, let la = s.lat, let lo = s.lon else { return nil }
+            return CLLocationCoordinate2D(latitude: la, longitude: lo)
+        }
+    }
+
+    @ViewBuilder private var selectionCard: some View {
+        if let r = selection, !samples.isEmpty {
+            let lap = Laps.lap(samples, from: Int(r.lowerBound * 60), to: Int(r.upperBound * 60))
+            Card(title: "Selected range", subtitle: "\(Fmt.duration(r.lowerBound * 60)) – \(Fmt.duration(r.upperBound * 60))") {
+                LazyVGrid(columns: metricColumns, spacing: 8) { lapTiles(lap) }
+                Button("Clear selection") { selection = nil }.font(.subheadline)
+            }
+        } else if !points.isEmpty {
+            Text("Drag across a chart to analyse a range and see it on the map.")
+                .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder private func lapTiles(_ l: Lap) -> some View {
+        StatTile(title: "Time", value: Fmt.duration(Double(l.duration)))
+        StatTile(title: "Distance", value: Fmt.km(l.distance), unit: "km")
+        if isRide {
+            StatTile(title: "Speed", value: Fmt.kmh(l.speed ?? 0), unit: "km/h")
+            StatTile(title: "Avg power", value: Fmt.int(l.avgPower), unit: "W")
+            StatTile(title: "NP", value: Fmt.int(l.np), unit: "W")
+            StatTile(title: "% FTP", value: Fmt.int((l.np ?? l.avgPower).map { $0 / max(Profile.current.ftp, 1) * 100 }), unit: "%")
+        } else {
+            StatTile(title: "Pace", value: l.speed.map(Fmt.paceFromSpeed) ?? "–", unit: "/km")
+        }
+        StatTile(title: "Avg HR", value: Fmt.int(l.avgHR), unit: "bpm")
+    }
+
+    @ViewBuilder private var lapsCard: some View {
+        if !extras.intervals.isEmpty {
+            lapTable("Hard efforts", subtitle: isRide ? "Above 105% FTP for 30 s or more" : "Faster than threshold pace for 30 s or more", extras.intervals)
+        }
+        if extras.splits.count > 1 { lapTable("Splits", subtitle: isRide ? "Every 5 km" : "Every 1 km", extras.splits) }
+    }
+
+    private func lapTable(_ title: String, subtitle: String, _ laps: [Lap]) -> some View {
+        Card(title: title, subtitle: subtitle) {
+            Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 6) {
+                GridRow {
+                    Text("#").gridColumnAlignment(.leading)
+                    Text("Time"); Text("km")
+                    Text(isRide ? "W" : "/km"); Text("bpm")
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                ForEach(laps) { l in lapRow(l) }
+            }
+            Text("Tap a row to show it on the charts and map.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func lapRow(_ l: Lap) -> some View {
+        GridRow {
+            Text("\(l.id + 1)").gridColumnAlignment(.leading)
+            Text(Fmt.duration(Double(l.duration)))
+            Text(Fmt.km(l.distance))
+            Text(isRide ? Fmt.int(l.np ?? l.avgPower) : (l.speed.map(Fmt.paceFromSpeed) ?? "–"))
+            Text(Fmt.int(l.avgHR))
+        }
+        .font(.subheadline.monospacedDigit())
+        .contentShape(Rectangle())
+        .onTapGesture { selection = Double(l.start) / 60 ... Double(l.start + l.duration) / 60 }
     }
 
     private func legendSpeed(_ v: Double) -> String { isRide ? "\(Fmt.kmh(v)) km/h" : "\(Fmt.paceFromSpeed(v))/km" }
@@ -338,6 +446,7 @@ struct ActivityDetailView: View {
             Self.buildSeries(data: data, ride: ride, profile: profile, curve: curve)
         }.value
         points = result.0
+        if let data, let decoded = try? JSONDecoder().decode([Sample].self, from: data) { samples = decoded }
         cpUsed = result.1
         renderShareImage()
         let profile2 = profile
@@ -350,6 +459,8 @@ struct ActivityDetailView: View {
         guard let data, let s = try? JSONDecoder().decode([Sample].self, from: data) else { return DetailExtras() }
         var e = DetailExtras()
         e.climbs = Analytics.climbs(s)
+        e.splits = Laps.splits(s, ride: ride)
+        e.intervals = Laps.intervals(s, ride: ride, profile: profile)
         e.speed = Analytics.segments(s, metric: Analytics.speedOf)
         e.heart = Analytics.segments(s, metric: Analytics.hrOf)
         let hr = Series.perSecond(s) { $0.hr }
