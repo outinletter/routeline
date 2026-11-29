@@ -7,7 +7,7 @@
 - origin(outinletter/routeline) main에 푸시됨. 이후 변경(테마 외)은 미커밋
 
 ## 다음 할 일
-- [ ] 1.1 분석 추가분 화면 확인(랩·인터벌 표, 구간 선택, Training load 화면, 파워 프로필, 임계 속도, HRV 밴드) 후 커밋 (Views/ActivityDetailView.swift, Views/Analysis/LoadStatsView.swift)
+- [ ] 1.1 분석 추가분 화면 확인(랩·인터벌 표, 구간 선택, Training load 화면, 파워 프로필, 임계 속도, HRV 밴드) (커밋·푸시 8fe1f58, TestFlight 1.1 업로드됨) (Views/ActivityDetailView.swift, Views/Analysis/LoadStatsView.swift)
 - [ ] 1.1 남은 항목: 러닝 역학·좌우 밸런스(Sample 확장, HealthKit 권한), HRR·VO2max 추세, 내구성 분석
 - [ ] 심사 결과 확인(2026-11-28 제출, 최대 48시간). 수동 출시 설정이면 승인 후 출시 버튼
 - [ ] 실기기 설치 후 가져오기와 분석 화면 확인 (Import/, Views/Analysis/)
@@ -34,7 +34,7 @@
 - pbxproj는 직접 작성(objectVersion 77). 타입 체크 시간 초과 시 View 본문을 함수로 쪼갤 것
 
 ## 최근 세션 로그
-- 2026-11-29 — 1.1 분석 추가: 랩·하드 에포트 표+차트 구간 선택·지도 강조, Training load(달력·monotony·strain·ramp·80/20), 파워 프로필·체질, 러닝 임계 속도, HRV·안정심박 정상 범위 밴드. 빌드·기기 설치 / 화면 확인·커밋 남음
+- 2026-11-29 — 1.1 분석 추가: 랩·하드 에포트 표+차트 구간 선택·지도 강조, Training load(달력·monotony·strain·ramp·80/20), 파워 프로필·체질, 러닝 임계 속도, HRV·안정심박 정상 범위 밴드. 기기 설치, 1.1로 올려 푸시·TestFlight 업로드 / 화면 확인 남음
 - 2026-11-28 — 의료 기기 아님 신고 후 RouteLine 1.0(1) 심사 제출 완료 / 심사 결과 대기, 변경분 미커밋
 - 2026-11-28 — ASC 메타데이터·스크린샷 5장·심사 연락처·메모·빌드 선택·카테고리·콘텐츠 권한·연령 등급(9+)·가격(무료)·사용 가능 국가·개인정보 답변 입력 / 심사 제출만 남음
 - 2026-11-28 — RidgeLine→RouteLine 전면 변경(폴더·프로젝트·번들 com.addvalue.routeline·처리방침 routeline.html·GitHub repo), ASC 앱 "RouteLine: Ride & Run" 생성(RouteLine 단독명은 사용 중), 빌드 업로드 / 메타데이터·스크린샷 입력·심사 제출 남음
