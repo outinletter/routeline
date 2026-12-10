@@ -20,7 +20,7 @@
 
 ## 주의사항 / 결정된 사항
 - ASC 앱 ID 6840080366. 스크린샷 슬롯은 6.3형(1206x2622)만 받음 → screenshots-6.3/ 사용
-- 이름: 앱 RouteLine(홈 화면), ASC 이름 "RouteLine: Ride & Run". git origin은 옛 주소(ridgeline.git)지만 GitHub 리디렉션으로 동작. 옛 번들 com.addvalue.ridgeline App ID는 개발자 포털에 남아 있음
+- 이름: 앱 RouteLine(홈 화면), ASC 이름 "RouteLine: Ride & Run". git origin은 outinletter/routeline.git. 옛 번들 com.addvalue.ridgeline App ID는 개발자 포털에 남아 있음
 - 내비게이션·경로 작성·공개 소셜 피드·전체 사용자 히트맵·글로벌 리더보드는 제외
 - 기본 분석은 무료 유지 원칙
 - 중복 판정: 같은 종목 + 시작 2분 이내
@@ -36,6 +36,7 @@
 - pbxproj는 직접 작성(objectVersion 77). 타입 체크 시간 초과 시 View 본문을 함수로 쪼갤 것
 
 ## 최근 세션 로그
+- 2026-12-11 — 남은 옛 이름 정리(git origin 주소, 로컬 SampleGPX creator) / 개발자 포털의 옛 App ID만 남음
 - 2026-12-11 — Wahoo FIT 파일의 경로 반영 검증(좌표 일치, 간소화 오차 최대 22m), 히트맵 선 대비 개선(경로 10개 이하 100%·50개 이하 80%·그 이상 60%, 굵게; 빌드 통과), iPhone 설치·실행, TestFlight 1.1(2) 업로드 / 화면 확인 남음
 - 2026-11-29 — 1.1 분석 추가: 랩·하드 에포트 표+차트 구간 선택·지도 강조, Training load(달력·monotony·strain·ramp·80/20), 파워 프로필·체질, 러닝 임계 속도, HRV·안정심박 정상 범위 밴드. 기기 설치, 1.1로 올려 푸시·TestFlight 업로드 / 화면 확인 남음
 - 2026-11-28 — 의료 기기 아님 신고 후 RouteLine 1.0(1) 심사 제출 완료 / 심사 결과 대기, 변경분 미커밋
@@ -45,4 +46,3 @@
 - 2026-11-27 — TestFlight 업로드 시도: archive 성공, 업로드 실패(ASC에 앱 레코드 없음 missingApp) / 사용자 앱 등록 대기
 - 2026-11-27 — 아이콘 배경 G6 그래파이트 그라데이션(6B7280→0B0F17) 적용·푸시, 기기 설치 / 홈 화면 확인 대기
 - 2026-11-27 — 아이콘 글자 60%로 축소, 기기 설치·실행 / 홈 화면 확인 대기
-- 2026-11-27 — 아이콘 그라데이션 강화(밝은 파랑→보라 네이비→거의 검정), 기기 설치·실행 / 홈 화면 확인 대기
