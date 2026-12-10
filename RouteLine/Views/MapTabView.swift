@@ -82,9 +82,13 @@ struct HeatmapMapView: UIViewRepresentable {
             r.lineCap = .round
             r.lineJoin = .round
             if highlight.contains(p.uid) {
-                r.strokeColor = .systemYellow; r.lineWidth = 4.5; r.alpha = 1
+                r.strokeColor = .systemYellow; r.lineWidth = 5.5; r.alpha = 1
             } else {
-                r.strokeColor = .systemOrange; r.lineWidth = 2.5; r.alpha = highlight.isEmpty ? 0.6 : 0.15
+                // Few routes need no stacking effect, so draw them solid and wider.
+                let n = parent.routes.count
+                r.strokeColor = .systemOrange
+                r.lineWidth = n <= 50 ? 4 : 3
+                r.alpha = !highlight.isEmpty ? 0.15 : n <= 10 ? 1 : n <= 50 ? 0.8 : 0.6
             }
         }
 
