@@ -84,7 +84,7 @@ struct HeatmapMapView: UIViewRepresentable {
             if highlight.contains(p.uid) {
                 r.strokeColor = .systemYellow; r.lineWidth = 4.5; r.alpha = 1
             } else {
-                r.strokeColor = .systemOrange; r.lineWidth = 2.5; r.alpha = highlight.isEmpty ? 0.35 : 0.15
+                r.strokeColor = .systemOrange; r.lineWidth = 2.5; r.alpha = highlight.isEmpty ? 0.6 : 0.15
             }
         }
 
