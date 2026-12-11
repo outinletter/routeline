@@ -8,7 +8,7 @@
 - Support URL: https://github.com/outinletter/routeline
 - Copyright: 2026 BS Jeon
 - App Privacy: Data Not Collected (no SDKs, no server; HealthKit and files stay on device)
-- Keywords (≤100): cycling,running,training load,TSS,FTP,power,heart rate,VO2max,heatmap,GPX,FIT,pace,fitness
+- Keywords (≤100): cycling,running,load,TSS,FTP,power,heart rate,VO2max,GPX,FIT,pace,fitness,bike,lap,HRV
 
 ## Promotional text
 Training science for riders and runners — readiness, load, records and a heatmap of every route. Private: no account, no server.
